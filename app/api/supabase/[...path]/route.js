@@ -1,20 +1,33 @@
 import { NextResponse } from 'next/server';
 
 export async function POST(request, { params }) {
-  const { path } = params;
-  const supabaseUrl = `https://zdpglapdbnelmepsrmo.supabase.co/${path.join('/')}`;
+  try {
+    const { path } = params;
+    const supabaseUrl = `https://zdpglapdbnelmepsrmo.supabase.co/${path.join('/')}`;
 
-  const headers = new Headers(request.headers);
-  headers.delete('host'); 
+    // Clonamos las cabeceras y eliminamos las que pueden causar conflictos
+    const headers = new Headers(request.headers);
+    headers.delete('host');
+    headers.delete('connection');
 
-  const response = await fetch(supabaseUrl, {
-    method: 'POST',
-    headers: headers,
-    body: request.body,
-  });
+    // Reenviamos la petición usando streaming para no romper el body
+    const response = await fetch(supabaseUrl, {
+      method: 'POST',
+      headers: headers,
+      body: request.body,
+      duplex: 'half', // Necesario para transmitir ReadableStream
+    });
 
-  return new NextResponse(response.body, {
-    status: response.status,
-    headers: response.headers,
-  });
+    // Devolvemos la respuesta de Supabase tal cual
+    return new NextResponse(response.body, {
+      status: response.status,
+      headers: response.headers,
+    });
+  } catch (error) {
+    console.error('Error en el proxy de Supabase:', error);
+    return new NextResponse(JSON.stringify({ error: 'Error interno del proxy' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 }
