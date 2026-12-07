@@ -1,9 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
+  async rewrites() {
+    return [
+      {
+        source: '/supabase/:path*',
+        destination: 'https://zdpglapdbnelmepsrmo.supabase.co/:path*',
+      },
+    ];
   },
-  images: { unoptimized: true },
 };
 
 module.exports = nextConfig;
