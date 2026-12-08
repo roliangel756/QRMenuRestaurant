@@ -44,7 +44,7 @@ export default function AdminPage() {
         .from('restaurants')
         .select('id, name, slug')
         .eq('owner_id', userId)
-        .maybeSingle();
+        .maybeSingle<RestaurantInfo>();
 
       if (cancelled) return;
 
@@ -62,7 +62,7 @@ export default function AdminPage() {
         .select('id')
         .eq('restaurant_id', restaurantRow.id)
         .eq('menu_date', today)
-        .maybeSingle();
+        .maybeSingle<{ id: string }>();
 
       if (!menuRow) {
         setLoading(false);
@@ -79,7 +79,7 @@ export default function AdminPage() {
         )
         .eq('daily_menu_id', menuRow.id)
         .order('sort_order', { ascending: true })
-        .returns();
+        .returns<MenuItem[]>();
 
       if (!cancelled) {
         setItems(menuItems ?? []);
@@ -102,7 +102,7 @@ export default function AdminPage() {
       const supabase = createClient();
       const { error: updateError } = await supabase
         .from('daily_menu_items')
-        .update({ sold_out: soldOut })
+        .update({ sold_out: soldOut } as never)
         .eq('id', item.id);
 
       if (updateError) {

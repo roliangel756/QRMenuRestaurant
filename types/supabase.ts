@@ -55,6 +55,7 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Restaurant>;
+        Relationships: [];
       };
       dishes: {
         Row: Dish;
@@ -63,6 +64,7 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Dish>;
+        Relationships: [];
       };
       daily_menus: {
         Row: DailyMenu;
@@ -71,11 +73,13 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<DailyMenu>;
+        Relationships: [];
       };
       daily_menu_items: {
         Row: DailyMenuItem;
         Insert: Omit<DailyMenuItem, 'id'> & { id?: string };
         Update: Partial<DailyMenuItem>;
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
