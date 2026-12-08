@@ -43,7 +43,7 @@ export default async function PublicMenuPage({ params }: PageProps) {
     .from('restaurants')
     .select('id, slug, name')
     .eq('slug', slug)
-    .maybeSingle<Restaurant>();
+    .maybeSingle();
 
   if (restaurantError) {
     return (
@@ -67,7 +67,7 @@ export default async function PublicMenuPage({ params }: PageProps) {
     .eq('restaurant_id', restaurant.id)
     .eq('menu_date', today)
     .eq('published', true)
-    .maybeSingle<{ id: string; notes: string | null }>();
+    .maybeSingle();
 
   let items: MenuItem[] = [];
   if (menu) {
@@ -79,8 +79,8 @@ export default async function PublicMenuPage({ params }: PageProps) {
       )
       .eq('daily_menu_id', menu.id)
       .order('sort_order', { ascending: true })
-      .returns<MenuItem[]>();
-    items = menuItems ?? [];
+      .returns();
+    items = Array.isArray(menuItems) ? (menuItems as MenuItem[]) : [];
   }
 
   const available = items.filter((item) => !item.sold_out);

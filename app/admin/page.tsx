@@ -44,7 +44,7 @@ export default function AdminPage() {
         .from('restaurants')
         .select('id, name, slug')
         .eq('owner_id', userId)
-        .maybeSingle<RestaurantInfo>();
+        .maybeSingle();
 
       if (cancelled) return;
 
@@ -62,7 +62,7 @@ export default function AdminPage() {
         .select('id')
         .eq('restaurant_id', restaurantRow.id)
         .eq('menu_date', today)
-        .maybeSingle<{ id: string }>();
+        .maybeSingle();
 
       if (!menuRow) {
         setLoading(false);
@@ -79,7 +79,7 @@ export default function AdminPage() {
         )
         .eq('daily_menu_id', menuRow.id)
         .order('sort_order', { ascending: true })
-        .returns<MenuItem[]>();
+        .returns();
 
       if (!cancelled) {
         setItems(menuItems ?? []);

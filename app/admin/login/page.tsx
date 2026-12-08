@@ -16,12 +16,20 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
+    let cancelled = false;
+
+    async function checkSession() {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getSession();
+      if (!cancelled && data.session) {
         router.replace('/admin');
       }
-    });
+    }
+
+    checkSession();
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
